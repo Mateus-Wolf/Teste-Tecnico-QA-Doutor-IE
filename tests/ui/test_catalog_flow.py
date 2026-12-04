@@ -8,12 +8,12 @@ from tests.pages.detail_page import DetailPage
 
 
 @pytest.mark.ui
-def test_happy_path_login_open_manual_and_favorite(page: Page):
+def test_happy_path_login_open_manual_and_favorite(
+    login_page: LoginPage,
+    catalog_page: CatalogPage,
+    detail_page: DetailPage,
+):
     """Fluxo feliz completo: Login -> Abrir manual de veiculo -> Favoritar."""
-    login_page = LoginPage(page)
-    catalog_page = CatalogPage(page)
-    detail_page = DetailPage(page)
-
     login_page.goto()
     login_page.login(VALID_EMAIL, VALID_PASSWORD)
 
@@ -42,9 +42,8 @@ def test_happy_path_login_open_manual_and_favorite(page: Page):
 
 
 @pytest.mark.ui
-def test_negative_login_invalid_email(page: Page):
+def test_negative_login_invalid_email(login_page: LoginPage):
     """Cenario negativo: tentativa de login com e-mail inexistente deve exibir erro."""
-    login_page = LoginPage(page)
     login_page.goto()
     login_page.login("nao-existe@doutor-ie.com", VALID_PASSWORD)
 
@@ -54,9 +53,8 @@ def test_negative_login_invalid_email(page: Page):
 
 
 @pytest.mark.ui
-def test_edge_search_no_results(authenticated_page: Page):
+def test_edge_search_no_results(authenticated_page: Page, catalog_page: CatalogPage):
     """Cenario de borda: busca por termo inexistente nao retorna veiculos."""
-    catalog_page = CatalogPage(authenticated_page)
     catalog_page.search("Ferrari Enzo 9999")
 
     expect(catalog_page.vehicle_cards()).to_have_count(0)
@@ -68,9 +66,8 @@ def test_edge_search_no_results(authenticated_page: Page):
     strict=True,
     reason="Expoe [BUG-02]: Aplicacao permite login com senha incorreta para e-mail valido.",
 )
-def test_bug02_login_wrong_password_should_be_rejected(page: Page):
+def test_bug02_login_wrong_password_should_be_rejected(login_page: LoginPage):
     """Expoe [BUG-02]: Login com senha incorreta deveria ser rejeitado com mensagem de erro."""
-    login_page = LoginPage(page)
     login_page.goto()
     login_page.login(VALID_EMAIL, "SenhaTotalmenteErrada")
 
@@ -84,9 +81,11 @@ def test_bug02_login_wrong_password_should_be_rejected(page: Page):
     strict=True,
     reason="Expoe [BUG-07]: Busca no catalogo e case-sensitive e nao encontra 'TOYOTA'.",
 )
-def test_bug07_search_should_be_case_insensitive(authenticated_page: Page):
+def test_bug07_search_should_be_case_insensitive(
+    authenticated_page: Page,
+    catalog_page: CatalogPage,
+):
     """Expoe [BUG-07]: Busca por 'TOYOTA' deveria retornar 'Toyota Corolla'."""
-    catalog_page = CatalogPage(authenticated_page)
     catalog_page.search("TOYOTA")
 
     expect(catalog_page.vehicle_cards()).to_have_count(1)
@@ -99,11 +98,12 @@ def test_bug07_search_should_be_case_insensitive(authenticated_page: Page):
     strict=True,
     reason="Expoe [BUG-20]: Tela de detalhes divide fuelTankLiters por 10 (exibe 4,4 L em vez de 44 L).",
 )
-def test_bug20_detail_fuel_tank_should_match_api_liters(authenticated_page: Page):
+def test_bug20_detail_fuel_tank_should_match_api_liters(
+    authenticated_page: Page,
+    catalog_page: CatalogPage,
+    detail_page: DetailPage,
+):
     """Expoe [BUG-20]: Capacidade do tanque do Onix deveria exibir '44 L' e nao '4,4 L'."""
-    catalog_page = CatalogPage(authenticated_page)
-    detail_page = DetailPage(authenticated_page)
-
     catalog_page.open_vehicle("Chevrolet Onix")
     expect(detail_page.view).to_be_visible()
     expect(detail_page.fuel_tank).to_have_text("44 L")

@@ -1,3 +1,4 @@
+import uuid
 from typing import Generator
 import pytest
 from playwright.sync_api import Playwright, Page, APIRequestContext, expect
@@ -25,6 +26,14 @@ def api_request_context(
 def api_client(api_request_context: APIRequestContext) -> ApiClient:
     """Retorna um ApiClient com X-Session-Id unico para isolar cada teste."""
     return ApiClient(api_request_context)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_ui_session(request: pytest.FixtureRequest) -> None:
+    """Injeta X-Session-Id unico nos testes de UI para isolar favoritos e revisoes em memoria."""
+    if "page" in request.fixturenames:
+        page: Page = request.getfixturevalue("page")
+        page.set_extra_http_headers({"X-Session-Id": f"qa-ui-{uuid.uuid4().hex[:12]}"})
 
 
 @pytest.fixture

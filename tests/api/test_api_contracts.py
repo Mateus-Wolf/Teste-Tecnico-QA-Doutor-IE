@@ -36,7 +36,7 @@ def test_api_bug02_login_empty_password_should_return_401(api_client: ApiClient)
 
 @pytest.mark.api
 def test_api_vehicles_catalog_and_pagination(api_client: ApiClient):
-    """GET /api/vehicles retorna catalogo e respeita paginacao ?page=&limit=."""
+    """GET /api/vehicles retorna catalogo e respeita o limite ?limit= da paginacao."""
     res_all = api_client.get_vehicles()
     assert res_all.status == 200
     body_all = res_all.json()
@@ -70,8 +70,8 @@ def test_api_vehicle_specs_contract(api_client: ApiClient):
     strict=True,
     reason="Expoe [BUG-16]: GET /api/vehicles/99999 retorna 200 em vez de 404.",
 )
-def test_api_vehicle_not_found_returns_404(api_client: ApiClient):
-    """GET /api/vehicles/:id para ID inexistente retorna 404."""
+def test_api_bug16_vehicle_not_found_returns_404(api_client: ApiClient):
+    """Expoe [BUG-16]: GET /api/vehicles/:id para ID inexistente deveria retornar 404."""
     res = api_client.get_vehicle(99999)
     assert res.status == 404
 
@@ -126,8 +126,15 @@ def test_api_bug17_vehicles_pagination_page1_should_start_at_first_vehicle(api_c
 def test_api_bug18_favorites_reject_nonexistent_and_duplicates(api_client: ApiClient):
     """Expoe [BUG-18]: Favoritos deve rejeitar vehicleId inexistente e evitar duplicatas."""
     res_invalid = api_client.add_favorite(99999)
+    api_client.add_favorite(1)
+    api_client.add_favorite(1)
+    favs = api_client.get_favorites().json()
+
     assert res_invalid.status in (400, 404), (
         f"Esperado 400/404 para vehicleId=99999, obtido {res_invalid.status}"
+    )
+    assert favs["count"] == 1 and len(favs["data"]) == 1, (
+        f"Favoritos duplicados permitidos: count={favs['count']}, data={len(favs['data'])}"
     )
 
 

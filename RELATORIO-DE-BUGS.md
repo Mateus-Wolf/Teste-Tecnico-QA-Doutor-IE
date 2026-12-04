@@ -66,7 +66,7 @@
   2. Marcar um ou mais itens como favorito.
   3. Desmarcar um item que estava marcado como favorito.
 - **Resultado esperado:** O contador/hint de favoritos no canto superior direito deveria ser atualizado imediatamente, refletindo a quantidade atual de itens favoritados.
-- **Resultado obtido:** O contador não atualiza ao desmarcar o item, sendo necessário recarregar a página para que o valor seja atualizado.
+- **Resultado obtido:** O contador não atualiza em tela ao desmarcar o item, só refletindo o valor real após recarregar a página e autenticar novamente (ver `[BUG-03]`).
 - **Evidência:**
   ![Itens na Home](evidencias/bug-04-1.png)
   ![Contador de Favoritos desatualizado](evidencias/bug-04-2.png)
@@ -225,7 +225,7 @@
   3. Enviar `PUT /api/revisions/:id` alterando a quilometragem e definindo `"status": "draft"`.
 - **Resultado esperado:** Conforme a regra **RN06**, uma revisão concluída não pode ser editada nem voltar ao estado de rascunho; a API deveria rejeitar a requisição com status `400`, `403` ou `409`.
 - **Resultado obtido:** A API aceita a alteração, reverte a revisão concluída para rascunho e retorna status `200 OK`.
-- **Evidência:** Reproduzido automaticamente pelo teste `test_rn06_completed_revision_cannot_be_edited_or_reverted_to_draft` em `tests/revisions/test_revisions_rules.py` (`PUT /api/revisions/20` retornou `200 OK`).
+- **Evidência:** Reproduzido automaticamente pelo teste `test_bug15_rn06_completed_revision_cannot_be_edited_or_reverted_to_draft` em `tests/revisions/test_revisions_rules.py` (ex.: `PUT /api/revisions/20` retornou `200 OK`).
 
 ---
 
@@ -236,7 +236,7 @@
   1. Enviar uma requisição `GET http://localhost:3000/api/vehicles/99999` (ID inexistente no catálogo).
 - **Resultado esperado:** A API deveria retornar status HTTP `404 Not Found` indicando que o recurso não foi encontrado.
 - **Resultado obtido:** A API retorna status HTTP `200 OK` com corpo `{}`.
-- **Evidência:** Reproduzido automaticamente pelo teste `test_api_vehicle_not_found_returns_404` em `tests/api/test_api_contracts.py` (`GET http://localhost:3000/api/vehicles/99999` retornou `status=200`).
+- **Evidência:** Reproduzido automaticamente pelo teste `test_api_bug16_vehicle_not_found_returns_404` em `tests/api/test_api_contracts.py` (`GET http://localhost:3000/api/vehicles/99999` retornou `status=200`).
 
 ---
 

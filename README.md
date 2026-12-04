@@ -102,4 +102,4 @@ Testes que validam comportamentos esperados pelas regras de negócio mas falham 
 
 ## Isolamento de Estado
 
-Como favoritos e histórico de revisões ficam em memória no servidor, o helper `ApiClient` gera automaticamente um header **`X-Session-Id`** único por teste, evitando interferência entre execuções.
+Como favoritos e histórico de revisões ficam em memória no servidor, tanto o helper `ApiClient` (testes de API) quanto a fixture automática `_isolate_ui_session` em `tests/conftest.py` (testes de UI) injetam um header **`X-Session-Id`** único por teste, evitando interferência entre execuções consecutivas.

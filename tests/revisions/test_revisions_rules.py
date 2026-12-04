@@ -12,25 +12,21 @@ YESTERDAY_STR = (date.today() - timedelta(days=1)).isoformat()
 TOMORROW_STR = (date.today() + timedelta(days=1)).isoformat()
 
 
-def _open_revision_for_onix(page: Page) -> RevisionPage:
-    catalog_page = CatalogPage(page)
-    detail_page = DetailPage(page)
-    revision_page = RevisionPage(page)
-
+@pytest.mark.revisions
+@pytest.mark.ui
+def test_revisions_happy_path_complete_with_oil_change(
+    authenticated_page: Page,
+    catalog_page: CatalogPage,
+    detail_page: DetailPage,
+    revision_page: RevisionPage,
+):
+    """Fluxo feliz UI: concluir revisao valida com troca de oleo (RN01-RN05)."""
     catalog_page.open_vehicle("Chevrolet Onix")
     expect(detail_page.view).to_be_visible()
     detail_page.start_review()
     expect(revision_page.view).to_be_visible()
-    return revision_page
 
-
-@pytest.mark.revisions
-@pytest.mark.ui
-def test_revisions_happy_path_complete_with_oil_change(authenticated_page: Page):
-    """Fluxo feliz UI: concluir revisao valida com troca de oleo (RN01-RN05)."""
-    rp = _open_revision_for_onix(authenticated_page)
-
-    rp.fill_form(
+    revision_page.fill_form(
         mileage="45000",
         date=TODAY_STR,
         revision_type="preventiva",
@@ -39,11 +35,11 @@ def test_revisions_happy_path_complete_with_oil_change(authenticated_page: Page)
         oil_quantity="3.5",
         notes="Revisao dos 45 mil km concluida sem intercorrencias.",
     )
-    rp.complete_review()
+    revision_page.complete_review()
 
-    expect(rp.error_box).to_be_hidden()
-    expect(rp.history_items()).to_have_count(1)
-    expect(rp.history_items().first).to_contain_text("45000 km")
+    expect(revision_page.error_box).to_be_hidden()
+    expect(revision_page.history_items()).to_have_count(1)
+    expect(revision_page.history_items().first).to_contain_text("45000 km")
 
 
 @pytest.mark.revisions
@@ -134,8 +130,8 @@ def test_rn02_date_today_is_valid(api_client: ApiClient):
     strict=True,
     reason="Expoe [BUG-09]: API aceita data futura em violacao a RN02.",
 )
-def test_rn02_future_date_must_be_rejected(api_client: ApiClient):
-    """RN02: Data no futuro (amanha) deve ser rejeitada."""
+def test_bug09_rn02_future_date_must_be_rejected(api_client: ApiClient):
+    """Expoe [BUG-09] / RN02: Data no futuro (amanha) deve ser rejeitada."""
     res = api_client.create_revision(
         1,
         {
@@ -322,8 +318,8 @@ def test_rn06_draft_can_be_incomplete_and_edited_to_completed(api_client: ApiCli
     strict=True,
     reason="Expoe [BUG-15] (RN06): API permite editar e reverter revisao concluida para rascunho (status 200).",
 )
-def test_rn06_completed_revision_cannot_be_edited_or_reverted_to_draft(api_client: ApiClient):
-    """RN06: Revisao concluida nao pode ser editada nem voltar a rascunho."""
+def test_bug15_rn06_completed_revision_cannot_be_edited_or_reverted_to_draft(api_client: ApiClient):
+    """Expoe [BUG-15] / RN06: Revisao concluida nao pode ser editada nem voltar a rascunho."""
     create_res = api_client.create_revision(
         1,
         {
@@ -359,7 +355,7 @@ def test_rn06_completed_revision_cannot_be_edited_or_reverted_to_draft(api_clien
 @pytest.mark.api
 def test_rn06_history_ordered_most_recent_first(api_client: ApiClient):
     """RN06: Historico deve exibir as revisoes mais recentes primeiro."""
-    api_client.create_revision(
+    res_old = api_client.create_revision(
         2,
         {
             "mileage": 10000,
@@ -370,7 +366,9 @@ def test_rn06_history_ordered_most_recent_first(api_client: ApiClient):
             "status": "completed",
         },
     )
-    api_client.create_revision(
+    assert res_old.status in (200, 201)
+
+    res_new = api_client.create_revision(
         2,
         {
             "mileage": 15000,
@@ -381,9 +379,12 @@ def test_rn06_history_ordered_most_recent_first(api_client: ApiClient):
             "status": "completed",
         },
     )
+    assert res_new.status in (200, 201)
 
     list_res = api_client.get_revisions(2)
     assert list_res.status == 200
     items = list_res.json().get("data", list_res.json())
-    assert len(items) >= 2
-    assert items[0]["date"] >= items[1]["date"]
+    assert len(items) == 2
+    assert items[0]["date"] > items[1]["date"]
+    assert items[0]["date"] == TODAY_STR
+    assert items[1]["date"] == YESTERDAY_STR
