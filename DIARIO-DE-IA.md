@@ -25,6 +25,7 @@ Modelos utilizados:
 - **Cobertura sistemática de valores-limite (RN01–RN06):** geração de testes parametrizados cobrindo limites exatos de quilometragem (`-1`, `0`, `999999`, `1000000`, `10.5`), datas (hoje vs. amanhã), troca de óleo (`0`, `0.1`, `10`, `10.1`), observações (`300` vs. `301` caracteres) e transição de estados.
 - **Descoberta de bugs adicionais via testes de API:** ao executar a suíte e a exploração direta contra `http://localhost:3000/api`, identificamos 6 defeitos extras que não haviam sido capturados apenas na UI: `[BUG-15]` (revisão concluída podendo ser revertida para rascunho via `PUT /api/revisions/:id`), `[BUG-16]` (`GET /api/vehicles/99999` retornando `200` em vez de `404`), `[BUG-17]` (erro de offset na paginação `GET /api/vehicles?page=1&limit=2`), `[BUG-18]` (`POST /api/favorites` aceitando `vehicleId` inexistente e duplicatas), `[BUG-19]` (rotas da API sem verificação de autenticação/token) e `[BUG-20]` (divergência API × UI onde `fuelTankLiters` é exibido dividido por 10).
 - **Estratégia de `xfail(strict=True)`:** documentação clara dos testes que expõem bugs reais sem mascarar as asserções esperadas.
+- **Documentação e organização do repositório:** criação do `README.md`, `requirements.txt`, `pytest.ini`, `.gitignore`, padronização da formatação do `RELATORIO-DE-BUGS.md` e organização dos commits incrementais no Git.
 
 ---
 
