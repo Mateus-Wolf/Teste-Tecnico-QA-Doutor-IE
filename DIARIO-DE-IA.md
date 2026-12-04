@@ -2,6 +2,11 @@
 
 Registro transparente de como a IA foi utilizada ao longo do desafio técnico.
 
+Modelos utilizados:
+- Gemini 4 Hydrogen
+- Gemini 4 Neon
+- Claude Sonnet 5.5
+
 ---
 
 ## 1. Prompts-chave que mais ajudaram
