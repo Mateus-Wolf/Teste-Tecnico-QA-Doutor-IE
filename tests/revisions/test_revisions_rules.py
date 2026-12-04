@@ -9,6 +9,7 @@ from tests.pages.revision_page import RevisionPage
 
 TODAY_STR = date.today().isoformat()
 YESTERDAY_STR = (date.today() - timedelta(days=1)).isoformat()
+TWO_DAYS_AGO_STR = (date.today() - timedelta(days=2)).isoformat()
 TOMORROW_STR = (date.today() + timedelta(days=1)).isoformat()
 
 
@@ -107,6 +108,25 @@ def test_rn01_mileage_invalid_boundaries(api_client: ApiClient, mileage):
 
 @pytest.mark.revisions
 @pytest.mark.api
+@pytest.mark.parametrize("mileage", ["", None])
+def test_rn01_mileage_empty_or_null_rejected_on_complete(api_client: ApiClient, mileage):
+    """RN01: Quilometragem vazia ou nula deve ser rejeitada ao concluir revisao."""
+    res = api_client.create_revision(
+        1,
+        {
+            "mileage": mileage,
+            "date": TODAY_STR,
+            "type": "preventiva",
+            "oilChanged": False,
+            "notes": "",
+            "status": "completed",
+        },
+    )
+    assert res.status == 400, f"Esperado 400 para km={mileage!r}, obtido {res.status}: {res.text()}"
+
+
+@pytest.mark.revisions
+@pytest.mark.api
 def test_rn02_date_today_is_valid(api_client: ApiClient):
     """RN02: Data igual a hoje deve ser aceita."""
     res = api_client.create_revision(
@@ -144,6 +164,40 @@ def test_bug09_rn02_future_date_must_be_rejected(api_client: ApiClient):
         },
     )
     assert res.status == 400, f"Data futura {TOMORROW_STR} foi aceita com status {res.status}"
+
+
+@pytest.mark.revisions
+@pytest.mark.api
+@pytest.mark.parametrize(
+    "invalid_date",
+    [
+        "",
+        pytest.param(
+            "2026-02-31",
+            marks=[
+                pytest.mark.bug,
+                pytest.mark.xfail(
+                    strict=True,
+                    reason="Expoe [BUG-10]: API aceita data inexistente ('2026-02-31') com status 201.",
+                ),
+            ],
+        ),
+    ],
+)
+def test_rn02_empty_or_invalid_date_rejected(api_client: ApiClient, invalid_date: str):
+    """RN02: Data vazia ou inexistente (ex.: 2026-02-31) deve ser rejeitada ao concluir."""
+    res = api_client.create_revision(
+        1,
+        {
+            "mileage": 10000,
+            "date": invalid_date,
+            "type": "corretiva",
+            "oilChanged": False,
+            "notes": "",
+            "status": "completed",
+        },
+    )
+    assert res.status == 400, f"Esperado 400 para data={invalid_date!r}, obtido {res.status}"
 
 
 @pytest.mark.revisions
@@ -224,6 +278,42 @@ def test_rn04_oil_quantity_invalid_boundaries(api_client: ApiClient, oil_qty: fl
         },
     )
     assert res.status == 400
+
+
+@pytest.mark.revisions
+@pytest.mark.api
+@pytest.mark.bug
+@pytest.mark.xfail(
+    strict=True,
+    reason="Expoe [BUG-12] (RN04): API aceita oilChanged=True com oilType vazio ou oilQuantity ausente.",
+)
+@pytest.mark.parametrize(
+    "oil_type,oil_qty",
+    [
+        ("", 3.5),
+        ("5W-30", None),
+    ],
+)
+def test_bug12_rn04_oil_fields_required_when_oil_changed(
+    api_client: ApiClient, oil_type: str, oil_qty
+):
+    """RN04: Tipo e quantidade de oleo sao obrigatorios quando oilChanged=True."""
+    res = api_client.create_revision(
+        1,
+        {
+            "mileage": 20000,
+            "date": TODAY_STR,
+            "type": "preventiva",
+            "oilChanged": True,
+            "oilType": oil_type,
+            "oilQuantity": oil_qty,
+            "notes": "",
+            "status": "completed",
+        },
+    )
+    assert res.status == 400, (
+        f"Esperado 400 para oilType={oil_type!r}, oilQuantity={oil_qty!r}, obtido {res.status}"
+    )
 
 
 @pytest.mark.revisions
@@ -353,38 +443,74 @@ def test_bug15_rn06_completed_revision_cannot_be_edited_or_reverted_to_draft(api
 
 @pytest.mark.revisions
 @pytest.mark.api
-def test_rn06_history_ordered_most_recent_first(api_client: ApiClient):
-    """RN06: Historico deve exibir as revisoes mais recentes primeiro."""
-    res_old = api_client.create_revision(
-        2,
+@pytest.mark.bug
+@pytest.mark.xfail(
+    strict=True,
+    reason="Expoe [BUG-15] (RN06): API permite editar campos de revisao concluida mesmo mantendo status completed.",
+)
+def test_bug15_rn06_completed_revision_cannot_be_edited_keeping_status(api_client: ApiClient):
+    """Expoe [BUG-15] / RN06: Revisao concluida nao pode ter campos editados mesmo mantendo status completed."""
+    create_res = api_client.create_revision(
+        1,
         {
-            "mileage": 10000,
-            "date": YESTERDAY_STR,
+            "mileage": 60000,
+            "date": TODAY_STR,
             "type": "preventiva",
             "oilChanged": False,
-            "notes": "Mais antiga",
+            "notes": "Original",
             "status": "completed",
         },
     )
-    assert res_old.status in (200, 201)
+    assert create_res.status in (200, 201)
+    created = create_res.json()
+    rev_id = created.get("data", created)["id"]
 
-    res_new = api_client.create_revision(
-        2,
+    edit_res = api_client.update_revision(
+        rev_id,
         {
-            "mileage": 15000,
+            "mileage": 65000,
             "date": TODAY_STR,
             "type": "corretiva",
             "oilChanged": False,
-            "notes": "Mais recente",
+            "notes": "Editada apos conclusao",
             "status": "completed",
         },
     )
-    assert res_new.status in (200, 201)
+    assert edit_res.status in (400, 403, 409), (
+        f"RN06 violada: revisao concluida permitiu edicao de campos com status {edit_res.status}"
+    )
+
+
+@pytest.mark.revisions
+@pytest.mark.api
+@pytest.mark.bug
+@pytest.mark.xfail(
+    strict=True,
+    reason="Expoe [BUG-21] (RN06): Historico ordena por ordem reversa de insercao (LIFO) em vez de data da revisao.",
+)
+def test_bug21_rn06_history_ordered_most_recent_first(api_client: ApiClient):
+    """RN06: Historico deve exibir as revisoes mais recentes primeiro mesmo inseridas fora de ordem."""
+    for mileage, rev_date, note in [
+        (12000, YESTERDAY_STR, "Intermediaria"),
+        (15000, TODAY_STR, "Mais recente"),
+        (10000, TWO_DAYS_AGO_STR, "Mais antiga"),
+    ]:
+        res = api_client.create_revision(
+            2,
+            {
+                "mileage": mileage,
+                "date": rev_date,
+                "type": "preventiva",
+                "oilChanged": False,
+                "notes": note,
+                "status": "completed",
+            },
+        )
+        assert res.status in (200, 201)
 
     list_res = api_client.get_revisions(2)
     assert list_res.status == 200
     items = list_res.json().get("data", list_res.json())
-    assert len(items) == 2
-    assert items[0]["date"] > items[1]["date"]
-    assert items[0]["date"] == TODAY_STR
-    assert items[1]["date"] == YESTERDAY_STR
+    assert len(items) == 3
+    dates = [item["date"] for item in items]
+    assert dates == [TODAY_STR, YESTERDAY_STR, TWO_DAYS_AGO_STR]

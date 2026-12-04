@@ -1,18 +1,19 @@
 # Relatório de Bugs — Teste Técnico de QA (Doutor-IE)
 
 > **Ambiente:** `http://localhost:3000` (executável sandbox local)  
-> **Total de defeitos encontrados:** 20 (UI, API e Regras de Negócio RN01–RN06)
+> **Total de registros encontrados:** 21 (**19 Bugs** e **2 Melhorias de UX** — UI, API e Regras de Negócio RN01–RN06)
 
-| Severidade | Quantidade | IDs |
-| :--- | :---: | :--- |
-| **Crítica** | 1 | `[BUG-02]` |
-| **Alta** | 4 | `[BUG-03]`, `[BUG-15]`, `[BUG-17]`, `[BUG-19]` |
-| **Média** | 13 | `[BUG-04]`–`[BUG-13]`, `[BUG-16]`, `[BUG-18]`, `[BUG-20]` |
-| **Baixa** | 2 | `[BUG-01]`, `[BUG-14]` |
+| Severidade | Tipo | Quantidade | IDs |
+| :--- | :--- | :---: | :--- |
+| **Crítica** | Bug | 1 | `[BUG-02]` |
+| **Alta** | Bug | 4 | `[BUG-03]`, `[BUG-15]`, `[BUG-17]`, `[BUG-19]` |
+| **Média** | Bug | 14 | `[BUG-04]`–`[BUG-13]`, `[BUG-16]`, `[BUG-18]`, `[BUG-20]`, `[BUG-21]` |
+| **Baixa** | Melhoria (UX) | 2 | `[BUG-01]`, `[BUG-14]` |
 
 ---
 
 ### [BUG-01] Botão de ocultar e visualizar senha
+- **Tipo:** Melhoria (UX)
 - **Severidade:** Baixa
 - **Onde:** Tela de Login
 - **Passos para reproduzir:**
@@ -26,6 +27,7 @@
 ---
 
 ### [BUG-02] Ausência de validação de senha no login (autenticação sem senha ou com senha incorreta)
+- **Tipo:** Bug
 - **Severidade:** Crítica
 - **Onde:** Tela de Login / Endpoint `POST /api/login`
 - **Passos para reproduzir:**
@@ -46,6 +48,7 @@
 ---
 
 ### [BUG-03] Perda de sessão ao atualizar a página (F5)
+- **Tipo:** Bug
 - **Severidade:** Alta
 - **Onde:** Tela Inicial (após login)
 - **Passos para reproduzir:**
@@ -59,6 +62,7 @@
 ---
 
 ### [BUG-04] Contador/hint de favoritos não atualiza ao desmarcar item na Home
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela Inicial (Home) — Contador de Favoritos no canto superior direito
 - **Passos para reproduzir:**
@@ -74,6 +78,7 @@
 ---
 
 ### [BUG-05] Contador de favoritos soma itens duplicados ao favoritar, desfavoritar e favoritar novamente
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela Inicial (Home) — Contador de Favoritos
 - **Passos para reproduzir:**
@@ -90,6 +95,7 @@
 ---
 
 ### [BUG-06] Ordenação por ano não alterna entre crescente e decrescente
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela Inicial (Home) — Botão de ordenação por Ano (`Ano ↑` / `Ano ↓`)
 - **Passos para reproduzir:**
@@ -105,6 +111,7 @@
 ---
 
 ### [BUG-07] Campo de busca é sensível a maiúsculas e minúsculas (case-sensitive)
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela Inicial (Home) — Campo de busca ("Buscar por marca ou modelo...")
 - **Passos para reproduzir:**
@@ -120,6 +127,7 @@
 ---
 
 ### [BUG-08] Campo de quilometragem permite valores acima do limite da regra de negócio (RN01)
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Revisão do veículo — Campo "Quilometragem" / `POST /api/vehicles/:id/revisions`
 - **Passos para reproduzir:**
@@ -133,6 +141,7 @@
 ---
 
 ### [BUG-09] Campo "Data da revisão" permite selecionar ou inserir datas futuras (RN02)
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Revisão do veículo — Campo "Data da revisão" / `POST /api/vehicles/:id/revisions`
 - **Passos para reproduzir:**
@@ -146,6 +155,7 @@
 ---
 
 ### [BUG-10] Campo "Data da revisão" permite inserir datas inexistentes/inválidas
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Revisão do veículo — Campo "Data da revisão"
 - **Passos para reproduzir:**
@@ -159,6 +169,7 @@
 ---
 
 ### [BUG-11] Campo de quilometragem permite valores negativos (RN01)
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Revisão do veículo — Campo "Quilometragem" / `POST /api/vehicles/:id/revisions`
 - **Passos para reproduzir:**
@@ -172,6 +183,7 @@
 ---
 
 ### [BUG-12] Campos "Tipo do óleo" e "Quantidade de óleo (L)" não são validados como obrigatórios ao marcar troca de óleo (RN04)
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Revisão do veículo — Seção "Houve troca de óleo" / `POST /api/vehicles/:id/revisions`
 - **Passos para reproduzir:**
@@ -188,6 +200,7 @@
 ---
 
 ### [BUG-13] Campo "Observações" permite digitar mais de 300 caracteres e trunca silenciosamente ao salvar (RN05)
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Revisão do veículo — Campo "Observações" / `POST /api/vehicles/:id/revisions`
 - **Passos para reproduzir:**
@@ -203,6 +216,7 @@
 ---
 
 ### [BUG-14] Sistema permite salvar rascunho de revisão sem nenhum dado preenchido
+- **Tipo:** Melhoria (UX)
 - **Severidade:** Baixa
 - **Onde:** Tela de Revisão do veículo — Botão "Salvar rascunho"
 - **Passos para reproduzir:**
@@ -217,6 +231,7 @@
 ---
 
 ### [BUG-15] Revisão concluída pode ser editada e revertida para rascunho via API (RN06)
+- **Tipo:** Bug
 - **Severidade:** Alta
 - **Onde:** Endpoint `PUT /api/revisions/:id` (Módulo de Revisões)
 - **Passos para reproduzir:**
@@ -230,6 +245,7 @@
 ---
 
 ### [BUG-16] Endpoint de veículo por ID retorna status 200 para ID inexistente
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Endpoint `GET /api/vehicles/:id`
 - **Passos para reproduzir:**
@@ -241,6 +257,7 @@
 ---
 
 ### [BUG-17] Paginação de veículos pula a primeira página (erro de offset em `GET /api/vehicles`)
+- **Tipo:** Bug
 - **Severidade:** Alta
 - **Onde:** Endpoint `GET /api/vehicles?page=&limit=`
 - **Passos para reproduzir:**
@@ -264,6 +281,7 @@
 ---
 
 ### [BUG-18] `POST /api/favorites` aceita `vehicleId` inexistente e permite duplicatas
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Endpoints `POST /api/favorites` e `GET /api/favorites`
 - **Passos para reproduzir:**
@@ -286,6 +304,7 @@
 ---
 
 ### [BUG-19] Endpoints da API não validam autenticação (acesso sem token)
+- **Tipo:** Bug
 - **Severidade:** Alta
 - **Onde:** Endpoints `/api/favorites`, `/api/vehicles/:id/revisions`, `/api/revisions/:id`
 - **Passos para reproduzir:**
@@ -298,6 +317,7 @@
 ---
 
 ### [BUG-20] Capacidade do tanque de combustível exibida dividida por 10 na tela de detalhes
+- **Tipo:** Bug
 - **Severidade:** Média
 - **Onde:** Tela de Detalhes do Veículo — Campo "Capacidade do tanque" (`data-testid="spec-fuel-tank"`)
 - **Passos para reproduzir:**
@@ -306,3 +326,16 @@
 - **Resultado esperado:** O sistema deveria exibir `44 L`, correspondendo ao valor retornado pela API (`fuelTankLiters: 44`).
 - **Resultado obtido:** O front-end divide o valor por 10 (`specs.fuelTankLiters / 10`), exibindo `4,4 L`.
 - **Evidência:** API retorna `"fuelTankLiters": 44`, enquanto `data-testid="spec-fuel-tank"` renderiza `4,4 L`.
+
+---
+
+### [BUG-21] Histórico de revisões ordena por ordem reversa de inserção (LIFO) em vez da data da revisão (RN06)
+- **Tipo:** Bug
+- **Severidade:** Média
+- **Onde:** Endpoint `GET /api/vehicles/:id/revisions` / Histórico de revisões
+- **Passos para reproduzir:**
+  1. Cadastrar três revisões fora de ordem cronológica para o mesmo veículo via `POST /api/vehicles/2/revisions`: ontem, hoje e anteontem.
+  2. Consultar `GET /api/vehicles/2/revisions`.
+- **Resultado esperado:** Conforme a regra **RN06**, o histórico deveria ser ordenado pela data da revisão (mais recente primeiro: `[hoje, ontem, anteontem]`).
+- **Resultado obtido:** A API retorna os registros na ordem inversa de criação (`[anteontem, hoje, ontem]`), exibindo uma revisão mais antiga no topo sempre que registrada posteriormente.
+- **Evidência:** Reproduzido automaticamente pelo teste `test_bug21_rn06_history_ordered_most_recent_first` em `tests/revisions/test_revisions_rules.py`.

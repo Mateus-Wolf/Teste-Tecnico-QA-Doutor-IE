@@ -40,8 +40,14 @@ def test_api_vehicles_catalog_and_pagination(api_client: ApiClient):
     res_all = api_client.get_vehicles()
     assert res_all.status == 200
     body_all = res_all.json()
-    assert "total" in body_all and "data" in body_all
+    assert "total" in body_all and isinstance(body_all["total"], int)
+    assert "data" in body_all and isinstance(body_all["data"], list)
     assert len(body_all["data"]) > 0
+    first_vehicle = body_all["data"][0]
+    assert isinstance(first_vehicle.get("id"), int)
+    assert isinstance(first_vehicle.get("brand"), str) and first_vehicle["brand"]
+    assert isinstance(first_vehicle.get("model"), str) and first_vehicle["model"]
+    assert isinstance(first_vehicle.get("year"), int)
 
     res_page = api_client.get_vehicles(page=1, limit=3)
     assert res_page.status == 200
@@ -55,13 +61,13 @@ def test_api_vehicle_specs_contract(api_client: ApiClient):
     res = api_client.get_vehicle_specs(1)
     assert res.status == 200
     specs = res.json()
-    assert "sparkPlugTorqueNm" in specs
-    assert "brakeFluid" in specs
-    assert "engineOil" in specs
-    assert "type" in specs["engineOil"]
-    assert "capacityLiters" in specs["engineOil"]
-    assert "fuelTankLiters" in specs
-    assert "oilChangeIntervalKm" in specs
+    assert isinstance(specs.get("sparkPlugTorqueNm"), (int, float))
+    assert isinstance(specs.get("brakeFluid"), str) and specs["brakeFluid"]
+    assert isinstance(specs.get("engineOil"), dict)
+    assert isinstance(specs["engineOil"].get("type"), str) and specs["engineOil"]["type"]
+    assert isinstance(specs["engineOil"].get("capacityLiters"), (int, float))
+    assert isinstance(specs.get("fuelTankLiters"), (int, float))
+    assert isinstance(specs.get("oilChangeIntervalKm"), int)
 
 
 @pytest.mark.api

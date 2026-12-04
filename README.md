@@ -6,8 +6,8 @@ Suíte de testes automatizados com **Playwright (Python + Pytest)** e relatório
 
 | Entregável | Descrição |
 | :--- | :--- |
-| [RELATORIO-DE-BUGS.md](RELATORIO-DE-BUGS.md) | 20 bugs documentados (UI, API e RN01–RN06) com evidências em `evidencias/` |
-| `tests/` | 38 testes automatizados (`25 passed`, `13 xfailed` expondo bugs reais) |
+| [RELATORIO-DE-BUGS.md](RELATORIO-DE-BUGS.md) | 21 registros documentados (19 bugs e 2 melhorias de UX — UI, API e RN01–RN06) com evidências em `evidencias/` |
+| `tests/` | 45 testes automatizados (`27 passed`, `18 xfailed` expondo bugs reais) |
 | [DIARIO-DE-IA.md](DIARIO-DE-IA.md) | Registro transparente do uso de IA, erros corrigidos e decisões tomadas |
 
 ---
